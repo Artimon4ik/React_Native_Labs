@@ -1,13 +1,32 @@
-import { StyleSheet, Text, View } from 'react-native';
+
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+
+import { RecipeCard } from '../../components/recipe-card';
+import { useFavorites } from '../../hooks/useFavorites';
 
 export default function MyRecipesScreen() {
+  const { favorites, clearFavorites } = useFavorites();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Мои рецепты</Text>
+      <Text style={styles.title}>Избранные рецепты</Text>
 
-      <Text style={styles.description}>
-        Здесь позже появятся добавленные рецепты.
-      </Text>
+      <FlatList
+        data={favorites}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => <RecipeCard recipe={item} />}
+        ListEmptyComponent={
+          <Text style={styles.empty}>
+            Пока нет избранных рецептов
+          </Text>
+        }
+      />
+
+      {favorites.length > 0 && (
+        <Text style={styles.clear} onPress={clearFavorites}>
+          Очистить избранное
+        </Text>
+      )}
     </View>
   );
 }
@@ -15,20 +34,27 @@ export default function MyRecipesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
+    padding: 16,
+    backgroundColor: '#f5f5f5',
   },
 
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 12,
+    marginBottom: 16,
   },
 
-  description: {
+  empty: {
     fontSize: 16,
-    textAlign: 'center',
     color: '#666',
+    textAlign: 'center',
+    marginTop: 40,
+  },
+
+  clear: {
+    fontSize: 16,
+    color: 'red',
+    textAlign: 'center',
+    padding: 16,
   },
 });

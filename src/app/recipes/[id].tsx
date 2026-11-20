@@ -1,13 +1,14 @@
 import { useLocalSearchParams } from 'expo-router';
 import {
-    ActivityIndicator,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
+import FavoriteButton from '../../components/favorite-button';
 import { useRecipe } from '../../hooks/useRecipe';
 
 export default function RecipeDetails() {
@@ -41,6 +42,8 @@ export default function RecipeDetails() {
 
       <View style={styles.content}>
         <Text style={styles.title}>{recipe.name}</Text>
+
+        <FavoriteButton recipe={recipe} />
 
         <Text>Кухня: {recipe.cuisine}</Text>
         <Text>Сложность: {recipe.difficulty}</Text>

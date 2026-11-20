@@ -14,7 +14,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="my-recipes"
         options={{
-          title: 'Мои рецепты',
+          title: 'Избранное',
           headerShown: false,
         }}
       />
