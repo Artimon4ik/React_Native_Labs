@@ -1,4 +1,3 @@
-
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { RecipeCard } from '../../components/recipe-card';

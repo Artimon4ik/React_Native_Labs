@@ -1,4 +1,3 @@
-
 import { createContext, useReducer, type ReactNode } from 'react';
 import type { Recipe } from '../types/recipe';
 
@@ -27,7 +26,7 @@ function favoritesReducer(
       if (state.some(recipe => recipe.id === action.recipe.id)) {
         return state;
       }
-      return [...state, action.recipe];
+      return[... state, action.recipe];
 
     case 'remove':
       return state.filter(recipe => recipe.id !== action.recipeId);
