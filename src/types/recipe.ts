@@ -13,3 +13,11 @@ export type RecipesResponse = {
   skip: number;
   limit: number;
 };
+
+export type LocalRecipe = {
+  id: number;
+  name: string;
+  cuisine: string;
+  difficulty: string;
+  imageUri: string | null;
+};

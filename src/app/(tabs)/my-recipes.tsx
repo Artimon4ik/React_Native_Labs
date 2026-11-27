@@ -1,56 +1,29 @@
-import { useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import {
   Alert,
   FlatList,
+  Image,
+  Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 
 import { RecipeCard } from '../../components/recipe-card';
+import { useLocalRecipes } from '../../context/LocalRecipesContext';
 import { useFavorites } from '../../hooks/useFavorites';
 
-type LocalRecipe = {
-  id: number;
-  name: string;
-  cuisine: string;
-  difficulty: string;
-};
-
 export default function MyRecipesScreen() {
+  const router = useRouter();
   const { favorites, clearFavorites } = useFavorites();
-  const db = useSQLiteContext();
+  const { localRecipes, deleteRecipe, error } = useLocalRecipes();
 
-  const [localRecipes, setLocalRecipes] = useState<LocalRecipe[]>([]);
+  const [failedImages, setFailedImages] = useState<string[]>([]);
 
-  const loadRecipes = useCallback(async () => {
+  async function handleDeleteRecipe(id: number) {
     try {
-      const recipes = await db.getAllAsync<LocalRecipe>(
-        'SELECT * FROM local_recipes ORDER BY id DESC'
-      );
-
-      setLocalRecipes(recipes);
-    } catch {
-      Alert.alert('Ошибка', 'Не удалось загрузить рецепты');
-    }
-  }, [db]);
-
-  useFocusEffect(
-    useCallback(() => {
-      loadRecipes();
-    }, [loadRecipes])
-  );
-
-  async function deleteRecipe(id: number) {
-    try {
-      await db.runAsync(
-        'DELETE FROM local_recipes WHERE id = ?',
-        id
-      );
-
-      await loadRecipes();
+      await deleteRecipe(id);
     } catch {
       Alert.alert('Ошибка', 'Не удалось удалить рецепт');
     }
@@ -80,7 +53,11 @@ export default function MyRecipesScreen() {
 
             <Text style={styles.title}>Мои созданные рецепты</Text>
 
-            {localRecipes.length === 0 && (
+            {error && (
+              <Text style={styles.error}>{error}</Text>
+            )}
+
+            {!error && localRecipes.length === 0 && (
               <Text style={styles.empty}>
                 Пока нет созданных рецептов
               </Text>
@@ -88,13 +65,45 @@ export default function MyRecipesScreen() {
 
             {localRecipes.map((recipe) => (
               <View key={recipe.id} style={styles.localCard}>
-                <Text style={styles.recipeName}>{recipe.name}</Text>
-                <Text>Кухня: {recipe.cuisine}</Text>
-                <Text>Сложность: {recipe.difficulty}</Text>
+                <Pressable
+                  onPress={() =>
+                    router.push({
+                      pathname: '/local-recipes/[id]',
+                      params: { id: String(recipe.id) },
+                    })
+                  }
+                >
+                  {recipe.imageUri &&
+                  !failedImages.includes(recipe.imageUri) ? (
+                    <Image
+                      source={{ uri: recipe.imageUri }}
+                      style={styles.recipeImage}
+                      onError={() => {
+                        setFailedImages((previous) => [
+                          ...previous,
+                          recipe.imageUri!,
+                        ]);
+                      }}
+                    />
+                  ) : (
+                    <View style={styles.placeholder}>
+                      <Text style={styles.placeholderText}>
+                        Нет фотографии
+                      </Text>
+                    </View>
+                  )}
+
+                  <Text style={styles.recipeName}>
+                    {recipe.name}
+                  </Text>
+
+                  <Text>Кухня: {recipe.cuisine}</Text>
+                  <Text>Сложность: {recipe.difficulty}</Text>
+                </Pressable>
 
                 <Text
                   style={styles.deleteButton}
-                  onPress={() => deleteRecipe(recipe.id)}
+                  onPress={() => handleDeleteRecipe(recipe.id)}
                 >
                   Удалить рецепт
                 </Text>
@@ -142,6 +151,27 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
 
+  recipeImage: {
+    width: '100%',
+    height: 180,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+
+  placeholder: {
+    height: 180,
+    backgroundColor: '#eeeeee',
+    borderRadius: 8,
+    marginBottom: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  placeholderText: {
+    color: '#888',
+    fontSize: 16,
+  },
+
   recipeName: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -152,5 +182,11 @@ const styles = StyleSheet.create({
     color: 'red',
     fontSize: 16,
     marginTop: 12,
+  },
+
+  error: {
+    color: 'red',
+    textAlign: 'center',
+    marginVertical: 12,
   },
 });
