@@ -1,18 +1,32 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useSQLiteContext } from 'expo-sqlite';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { RecipeForm } from '../components/recipe-form';
 
 export default function AddRecipeScreen() {
   const router = useRouter();
+  const db = useSQLiteContext();
 
-  function handleAddRecipe(
-    name: string,
-    cuisine: string,
-    difficulty: string
-  ) {
-    // Пока не сохраняем рецепт между экранами
+  async function handleAddRecipe(
+  name: string,
+  cuisine: string,
+  difficulty: string
+) {
+  try {
+    await db.runAsync(
+      'INSERT INTO local_recipes (name, cuisine, difficulty) VALUES (?, ?, ?)',
+      name,
+      cuisine,
+      difficulty
+    );
+
     router.back();
+    return true;
+  } catch {
+    Alert.alert('Ошибка', 'Не удалось сохранить рецепт');
+    return false;
+    }
   }
 
   return (

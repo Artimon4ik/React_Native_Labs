@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import {
-    Alert,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from 'react-native';
 
 type RecipeFormProps = {
@@ -13,7 +13,7 @@ type RecipeFormProps = {
     name: string,
     cuisine: string,
     difficulty: string
-  ) => void;
+  ) => Promise<boolean>;
 };
 
 export function RecipeForm({ onAddRecipe }: RecipeFormProps) {
@@ -21,7 +21,7 @@ export function RecipeForm({ onAddRecipe }: RecipeFormProps) {
   const [cuisine, setCuisine] = useState('');
   const [difficulty, setDifficulty] = useState('');
 
-  function handleSubmit() {
+  async function handleSubmit() {
     if (
       !name.trim() ||
       !cuisine.trim() ||
@@ -34,15 +34,17 @@ export function RecipeForm({ onAddRecipe }: RecipeFormProps) {
       return;
     }
 
-    onAddRecipe(
+    const success = await onAddRecipe(
       name.trim(),
       cuisine.trim(),
       difficulty.trim()
     );
 
-    setName('');
-    setCuisine('');
-    setDifficulty('');
+    if (success) {
+      setName('');
+      setCuisine('');
+      setDifficulty('');
+    }
   }
 
   return (
